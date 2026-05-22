@@ -1936,6 +1936,12 @@ func TestJoin(t *testing.T) {
 	assert(t, Get(`[{"a":1,"b":1},{"b":2},5,{"c":3}]`, `@join:{"preserve":true}`).String() == `{"a":1,"b":1,"b":2,"c":3}`)
 	assert(t, Get(`[{"a":1,"b":1},{"b":2},5,{"c":3}]`, `@join:{"preserve":true}.b`).String() == `1`)
 	assert(t, Get(`{"9999":1234}`, "@join").String() == `{"9999":1234}`)
+	// An empty object in the array used to land a stray comma in preserve
+	// mode and produced invalid JSON like `{"a":1,,"b":2}`.
+	assert(t, Get(`[{"a":1},{},{"b":2}]`, `@join:{"preserve":true}`).String() == `{"a":1,"b":2}`)
+	assert(t, Get(`[{},{"b":2}]`, `@join:{"preserve":true}`).String() == `{"b":2}`)
+	assert(t, Get(`[{"a":1},{}]`, `@join:{"preserve":true}`).String() == `{"a":1}`)
+	assert(t, Get(`[{},{}]`, `@join:{"preserve":true}`).String() == `{}`)
 }
 
 func TestValid(t *testing.T) {

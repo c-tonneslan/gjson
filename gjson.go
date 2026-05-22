@@ -3184,10 +3184,16 @@ func modJoin(json, arg string) string {
 			if !value.IsObject() {
 				return true
 			}
+			inner := unwrap(value.Raw)
+			// An empty object contributes nothing; skip it so a stray
+			// comma can't land in the output.
+			if strings.TrimSpace(inner) == "" {
+				return true
+			}
 			if idx > 0 {
 				out = append(out, ',')
 			}
-			out = append(out, unwrap(value.Raw)...)
+			out = append(out, inner...)
 			idx++
 			return true
 		})
